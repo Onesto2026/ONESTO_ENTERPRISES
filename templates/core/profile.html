@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Your Profile{% endblock %}
+{% block meta_description %}Manage your Onesto Enterprises account profile.{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-center py-5"
+    style="min-height: 80vh; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-5">
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4 pb-2">
+                            <div class="bg-accent text-white rounded-circle d-flex align-items-center justify-content-center fw-bold mx-auto mb-3 shadow-sm"
+                                style="width: 64px; height: 64px; font-size: 28px;">
+                                {{ user.first_name|default:user.username|make_list|first|upper }}
+                            </div>
+                            <h2 class="fw-bold mb-2">Your Profile</h2>
+                            <p class="text-muted" style="font-size: 0.95rem;">Update your name and email address here.
+                            </p>
+                            <div class="mt-2 text-center">
+                                <span
+                                    class="badge {% if user.is_active %}bg-success{% else %}bg-danger{% endif %} bg-opacity-10 text-{% if user.is_active %}success{% else %}danger{% endif %} border border-{% if user.is_active %}success{% else %}danger{% endif %} border-opacity-25 px-3 py-2 text-uppercase tracking-wider">
+                                    Account Status: {% if user.is_active %}Active{% else %}Deactivated{% endif %}
+                                </span>
+                            </div>
+                        </div>
+
+                        <form method="post" action="{% url 'core:profile' %}">
+                            {% csrf_token %}
+
+                            <div class="mb-3">
+                                <label class="fw-bold mb-1 text-muted small text-uppercase tracking-wider">
+                                    {{form.first_name.label}}</label>
+                                {{ form.first_name }}
+                                {% if form.first_name.errors %}
+                                <div class="text-danger small mt-1">{{ form.first_name.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="fw-bold mb-1 text-muted small text-uppercase tracking-wider">
+                                    {{form.email.label}}</label>
+                                {{ form.email }}
+                                {% if form.email.errors %}
+                                <div class="text-danger small mt-1">{{ form.email.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+
+                            <button type="submit"
+                                class="btn btn-accent w-100 py-3 rounded-pill fw-bold fs-5 shadow-sm hover-lift transition-all">
+                                Save Profile
+                            </button>
+                        </form>
+
+                        <!-- Deactivate Form -->
+                        <div class="mt-5 pt-4 border-top">
+                            <h5 class="fw-bold text-danger mb-2">Danger Zone</h5>
+                            <p class="text-muted small mb-3">Deactivating your account will immediately log you out. To
+                                reopen your account in the future, you will need to verify an OTP sent to your email.
+                            </p>
+                            <form id="deactivate-form" method="post" action="{% url 'core:deactivate_account' %}">
+                                {% csrf_token %}
+                                <button type="button" onclick="confirmDeactivate()"
+                                    class="btn btn-outline-danger btn-sm rounded-pill fw-medium px-4">
+                                    <i class="bi bi-exclamation-triangle me-1"></i> Deactivate Account
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    function confirmDeactivate() {
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You will need to verify an OTP sent to your email to reactivate it.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Yes, deactivate it!',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('deactivate-form').submit();
+            }
+        });
+    }
+</script>
+{% endblock %}

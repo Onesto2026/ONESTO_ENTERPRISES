@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact Us{% endblock %}
+
+{% block content %}
+<!-- Premium Contact Hero Section -->
+<div class="position-relative overflow-hidden pt-5 pb-5 contact-hero"
+    style="background: linear-gradient(135deg, #0a0e17 0%, #1e293b 100%);">
+    <!-- Glowing Accent Orbs -->
+    <div class="position-absolute"
+        style="top: -100px; left: -100px; width: 400px; height: 400px; background: rgba(13, 202, 240, 0.15); filter: blur(120px); border-radius: 50%;">
+    </div>
+    <div class="position-absolute"
+        style="bottom: -150px; right: 20%; width: 350px; height: 350px; background: rgba(13, 202, 240, 0.1); filter: blur(100px); border-radius: 50%;">
+    </div>
+
+    <div class="container position-relative z-index-1 pt-4 pb-0 pt-md-5 pb-md-5 text-center">
+        <span
+            class="badge rounded-pill bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-3 py-2 text-uppercase tracking-wider fw-semibold mb-4 contact-badge">We're
+            Here For You</span>
+        <h1 class="display-3 fw-bold text-white mb-4 contact-title">
+            Get In <span class="text-accent" style="text-shadow: 0 0 20px rgba(13,202,240,0.4);">Touch</span>
+        </h1>
+    </div>
+</div>
+
+<div class="container py-5 mt-2 mt-md-4 mb-5">
+    <div class="row g-5 align-items-stretch">
+
+        <!-- Left Column: Premium Contact Form -->
+        <div class="col-lg-7 pe-lg-4">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100 contact-form-card"
+                style="transition: all 0.4s ease;">
+                <div class="card-body p-4 p-md-5">
+                    <h3 class="fw-bold mb-4 pb-2" style="color: #0f172a;">Send a Message</h3>
+
+                    <form method="post" action="{% url 'core:contact' %}">
+                        {% csrf_token %}
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label
+                                    class="form-label fw-semibold text-muted small text-uppercase tracking-wider mb-2">Name</label>
+                                {% if request.user.is_authenticated %}
+                                <input type="text" name="name" class="form-control"
+                                    value="{{ form.name.value|default:'' }}" readonly>
+                                {% else %}
+                                {{ form.name }}
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label
+                                    class="form-label fw-semibold text-muted small text-uppercase tracking-wider mb-2">Email
+                                    address</label>
+                                {% if request.user.is_authenticated %}
+                                <input type="email" name="email" class="form-control"
+                                    value="{{ form.email.value|default:'' }}" readonly>
+                                {% else %}
+                                {{ form.email }}
+                                {% endif %}
+                            </div>
+                            <div class="col-12">
+                                <label
+                                    class="form-label fw-semibold text-muted small text-uppercase tracking-wider mb-2">Subject</label>
+                                {{ form.subject }}
+                            </div>
+                            <div class="col-12">
+                                <label
+                                    class="form-label fw-semibold text-muted small text-uppercase tracking-wider mb-2">Message</label>
+                                {{ form.message }}
+                            </div>
+                            <div class="col-12 mt-4 pt-2">
+                                {% if request.user.is_authenticated %}
+                                <button type="submit"
+                                    class="btn btn-accent w-100 py-3 rounded-pill fw-bold fs-5 shadow-sm btn-hover-effect">
+                                    Send Message <i class="bi bi-send ms-2"></i>
+                                </button>
+                                {% else %}
+                                <button type="button" onclick="showLoginAlert()"
+                                    class="btn btn-accent w-100 py-3 rounded-pill fw-bold fs-5 shadow-sm btn-hover-effect">
+                                    Send Message <i class="bi bi-send ms-2"></i>
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Direct Contact Info Tech Blocks -->
+        <div class="col-lg-5">
+            <div class="d-flex flex-column h-100 gap-4 contact-info-column">
+
+                <h3 class="fw-bold mb-2 pb-1" style="color: #0f172a;">Direct Contact</h3>
+                <p class="text-muted fw-light mb-2">Prefer to reach out directly? Use any of the secured channels below.
+                </p>
+
+                <!-- Contact Block: Phone -->
+                <div
+                    class="contact-block p-4 rounded-4 shadow-sm border border-light d-flex align-items-center transition-all bg-white position-relative overflow-hidden mb-2">
+                    <div class="position-absolute bg-info bg-opacity-10 contact-block-highlight"
+                        style="top: 0; left: 0; width: 4px; height: 100%;"></div>
+                    <div class="bg-primary bg-opacity-10 text-accent rounded-circle p-3 me-4 d-inline-flex align-items-center justify-content-center shadow-sm"
+                        style="width: 60px; height: 60px;">
+                        <i class="bi bi-telephone-fill fs-3 m-0"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-1 fw-bold text-dark fs-5">Phone Number</h5>
+                        <a href="tel:+919495805092"
+                            class="mb-0 text-muted text-decoration-none fw-medium hover-text-accent transition-all">+91 9495805092</a>
+                    </div>
+                </div>
+
+                <!-- Contact Block: Email -->
+                <div
+                    class="contact-block p-4 rounded-4 shadow-sm border border-light d-flex align-items-center transition-all bg-white position-relative overflow-hidden mb-2">
+                    <div class="position-absolute bg-info bg-opacity-10 contact-block-highlight"
+                        style="top: 0; left: 0; width: 4px; height: 100%;"></div>
+                    <div class="bg-primary bg-opacity-10 text-accent rounded-circle p-3 me-4 d-inline-flex align-items-center justify-content-center shadow-sm"
+                        style="width: 60px; height: 60px;">
+                        <i class="bi bi-envelope-fill fs-3 m-0"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-1 fw-bold text-dark fs-5">Email Address</h5>
+                        <a href="mailto:exim.onestoenterprises@gmail.com"
+                            class="mb-0 text-muted text-decoration-none fw-medium hover-text-accent transition-all" style="word-break: break-all;">exim.onestoenterprises@gmail.com</a>
+                    </div>
+                </div>
+
+                <!-- Contact Block: Location -->
+                <div
+                    class="contact-block p-4 rounded-4 shadow-sm border border-light d-flex align-items-center transition-all bg-white position-relative overflow-hidden flex-grow-1">
+                    <div class="position-absolute bg-info bg-opacity-10 contact-block-highlight"
+                        style="top: 0; left: 0; width: 4px; height: 100%;"></div>
+                    <div class="bg-primary bg-opacity-10 text-accent rounded-circle p-3 me-4 d-inline-flex align-items-center justify-content-center shadow-sm"
+                        style="width: 60px; height: 60px;">
+                        <i class="bi bi-geo-alt-fill fs-3 m-0"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-1 fw-bold text-dark fs-5">Headquarters</h5>
+                        <p class="mb-0 text-muted fw-medium lh-base" style="font-size: 0.95rem;">4/78B, 1ST FLOOR, UNITED TOWER,<br>MARKET ROAD, RANDATHANI-676510</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom CSS for Premium Contact Enhancements -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    function showLoginAlert() {
+        Swal.fire({
+            icon: 'info',
+            title: 'Login Required',
+            text: 'Please log in or create an account to send a message.',
+            showCancelButton: true,
+            confirmButtonText: 'Log In',
+            cancelButtonText: 'Cancel',
+            confirmButtonColor: '#0dcaf0',
+            cancelButtonColor: '#6c757d'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = "{% url 'core:login' %}";
+            }
+        });
+    }
+</script>
+{% endblock %}

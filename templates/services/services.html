@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}Our Services{% endblock %}
+
+{% block content %}
+<!-- Premium Services Hero Section -->
+<div class="position-relative overflow-hidden pt-5 pb-5 services-hero services-hero-bg">
+    <!-- Glowing Accent Orbs -->
+    <div class="position-absolute hero-glow-orb-1"></div>
+    <div class="position-absolute hero-glow-orb-2"></div>
+
+    <div class="container position-relative z-index-1 pt-4 pb-0 pt-md-5 pb-md-5 text-center">
+        <span
+            class="badge rounded-pill bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-3 py-2 text-uppercase tracking-wider fw-semibold mb-4 services-badge">Our
+            Expertise</span>
+        <h1 class="display-3 fw-bold text-white mb-4 services-title">
+            Our Export <span class="text-accent services-hero-title-accent">Expertise</span>
+        </h1>
+    </div>
+</div>
+
+<!-- Brands Showcase Section -->
+{% if brands %}
+<div class="container py-5 my-3 my-md-5">
+    <div class="text-center mb-5">
+        <span
+            class="badge rounded-pill bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-3 py-2 text-uppercase tracking-wider fw-semibold mb-3">Our
+            Brands</span>
+        <h2 class="fw-bold display-5 text-dark mb-3">Export <span class="text-accent">Product Showcase</span></h2>
+        <p class="text-muted fw-light mx-auto" style="max-width: 600px;">A selection of well-known brands and products sourced and supplied to meet international market demand.</p>
+    </div>
+
+    <div class="row custom-showcase-row">
+    {% for brand in brands %}
+    <div class="col-6 col-md-6 col-lg-4 custom-showcase-col mb-4">
+        <a href="{% url 'services:brand_detail' brand.slug %}" class="text-decoration-none h-100 d-block">
+            <div class="showcase-card">
+                
+                <div class="showcase-image-stage">
+                    {% if brand.image %}
+                    <img src="{{ brand.image.url }}" alt="{{ brand.name }}" class="showcase-logo-img">
+                    {% else %}
+                    <i class="bi bi-tag-fill showcase-placeholder"></i>
+                    {% endif %}
+                </div>
+
+                <div class="showcase-body d-flex flex-column text-center">
+                    <h4 class="showcase-title">{{ brand.name }}</h4>
+                    <p class="showcase-desc">View Products Of {{ brand.name }}</p>
+
+                    <div class="mt-auto w-100 pb-1">
+                        <div class="premium-glass-btn-wrapper w-100 transition-all">
+                            <div class="premium-glass-btn d-flex align-items-center justify-content-center w-100">
+                                <span class="fw-semibold text-uppercase premium-glass-btn-text">VIEW {{ brand.products.count }} PRODUCT{{ brand.products.count|pluralize }}</span>
+                                <i class="bi bi-arrow-right ms-2 premium-glass-btn-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+            </div>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+</div>
+{% endif %}
+
+<!-- Services Grid -->
+<div class="container py-5 my-3 my-md-5">
+    <div class="row g-4 justify-content-start">
+        {% for service in services %}
+        <div class="col-lg-4 col-md-6 mb-4 {% if forloop.first and forloop.last %}mx-auto{% endif %}">
+            <div
+                class="service-card p-4 p-md-5 rounded-4 position-relative overflow-hidden shadow-lg h-100 d-flex flex-column service-card-bg">
+
+                <!-- Inner Glow -->
+                <div class="position-absolute service-card-glow service-card-glow-inline">
+                </div>
+
+                <div
+                    class="service-icon-container mb-4 d-inline-flex bg-dark bg-opacity-50 p-3 p-md-4 rounded-circle border border-secondary border-opacity-25 shadow-sm align-self-start">
+                    <i class="bi bi-box-seam display-5 text-accent"></i>
+                </div>
+
+                <h3 class="fw-bold fs-3 mb-3 text-white">{{ service.title }}</h3>
+                <p class="text-white-50 fw-light lh-lg mb-4 flex-grow-1">
+                    {{ service.brief }}
+                </p>
+
+                <a href="{{ service.get_absolute_url }}"
+                    class="btn btn-outline-info rounded-pill fw-medium tracking-wider text-uppercase small mt-auto align-self-start service-btn transition-all">
+                    Explore Service <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        {% if not brands %}
+        <div class="col-12 text-center py-5">
+            <div class="d-inline-flex bg-light rounded-circle p-4 mb-4 shadow-sm border">
+                <i class="bi bi-inboxes display-3 text-muted opacity-50 block"></i>
+            </div>
+            <h3 class="fw-bold text-dark">No Services Available</h3>
+            <p class="text-muted fw-light">Services are currently unavailable. Please check back later.</p>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Certifications (Optional Display) -->
+{% if certifications %}
+<div class="bg-light py-5 border-top position-relative overflow-hidden">
+    <div class="container text-center position-relative z-index-1 py-4">
+        <span
+            class="badge rounded-pill bg-dark bg-opacity-10 text-dark px-3 py-2 text-uppercase tracking-wider fw-semibold mb-3">Trust
+            & Compliance</span>
+        <h2 class="fw-bold mb-5 display-5 text-dark">Our <span class="text-accent">Certifications</span></h2>
+
+        <div class="row justify-content-center g-4">
+            {% for cert in certifications %}
+            <div class="col-md-4 col-lg-3">
+                <div
+                    class="p-4 bg-white border rounded-4 shadow-sm cert-card transition-all h-100 d-flex align-items-center justify-content-center">
+                    <i class="bi bi-patch-check-fill text-accent fs-3 me-3"></i>
+                    <h5 class="mb-0 fw-bold text-dark fs-6">{{ cert.title }}</h5>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+
+{% endblock %}

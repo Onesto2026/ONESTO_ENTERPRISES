@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Inquiries | Admin Dashboard{% endblock %}
+{% block meta_description %}Admin page to review contact messages.{% endblock %}
+
+{% block content %}
+<div class="py-5" style="min-height: 80vh; background-color: #f8f9fa;">
+    <div class="container">
+        <!-- Header Section -->
+        <div
+            class="mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center border-bottom pb-4 gap-3">
+            <div>
+                <a href="{% url 'core:admin_dashboard' %}" class="btn btn-sm btn-outline-secondary mb-3">
+                    <i class="bi bi-arrow-left"></i> Back to Dashboard
+                </a>
+                <h1 class="fw-bold text-dark mb-1">Contact Inquiries</h1>
+                <p class="text-muted mb-0">View messages received through your storefront contact form.</p>
+            </div>
+
+            <div class="d-flex flex-column flex-sm-row gap-2 align-items-stretch align-items-sm-center">
+                <!-- Search Form -->
+                <form method="GET" action="{% url 'core:admin_inquiries' %}" class="d-flex flex-grow-1">
+                    <div class="input-group shadow-sm rounded-pill" style="min-width: 250px;">
+                        <span class="input-group-text bg-white border-end-0 text-muted rounded-start-pill ps-3">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" name="q"
+                            class="form-control border-start-0 rounded-end-pill py-2 shadow-none"
+                            placeholder="Search sender or subject..." value="{{ search_query|default:'' }}">
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {% if messages %}
+        <div class="mb-4">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show border-0 shadow-sm" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Messages Table -->
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-body p-0">
+                {% if inquiries %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="bg-light text-muted">
+                            <tr>
+                                <th class="border-0 px-4 py-3 rounded-top-start">Sender Details</th>
+                                <th class="border-0 py-3">Message Subject</th>
+                                <th class="border-0 py-3">Full Message</th>
+                                <th class="border-0 px-4 py-3 text-end">Date Received</th>
+                                <th class="border-0 px-4 py-3 rounded-top-end text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for msg in inquiries %}
+                            <tr>
+                                <td class="px-4 py-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center me-3"
+                                            style="width: 45px; height: 45px;">
+                                            <i class="bi bi-person-fill fs-5"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark mb-0">{{ msg.name }}</div>
+                                            <a href="mailto:{{ msg.email }}"
+                                                class="text-muted small text-decoration-none hover-text-info transition-all">
+                                                <i class="bi bi-envelope-at me-1"></i>{{ msg.email }}
+                                            </a>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-3">
+                                    <span class="badge bg-light text-dark border px-3 py-2 text-truncate"
+                                        style="max-width: 200px; font-weight: 500;">
+                                        {{ msg.subject }}
+                                    </span>
+                                </td>
+                                <td class="py-3 text-dark fs-6" style="max-width: 400px; white-space: normal;">
+                                    {{ msg.message|linebreaksbr }}
+                                </td>
+                                <td class="px-4 py-3 text-end text-muted small text-nowrap">
+                                    {{ msg.created_at|date:"M d, Y h:i A" }}
+                                </td>
+                                <td class="px-4 py-3 text-end text-nowrap">
+                                    <form action="{% url 'core:admin_inquiry_delete' msg.pk %}" method="post"
+                                        style="display: inline-block;" class="delete-form">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
+                                            <i class="bi bi-trash"></i> Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Card Footer -->
+                <div class="card-footer bg-white border-top py-3 px-4 rounded-bottom-4">
+                    <p class="text-muted small mb-0">Showing {{ inquiries|length }} inquir{{ inquiries|length|pluralize:"y,ies" }}.</p>
+                </div>
+                {% else %}
+                <div class="p-5 text-center text-muted">
+                    <i class="bi bi-inbox fs-1 d-block mb-3 text-secondary opacity-50"></i>
+                    <h5 class="fw-medium text-dark">No inquiries found</h5>
+                    {% if search_query %}
+                    <p class="mb-0">Your search didn't match any messages.</p>
+                    <a href="{% url 'core:admin_inquiries' %}"
+                        class="btn btn-sm btn-outline-secondary mt-3 rounded-pill">Clear Search</a>
+                    {% else %}
+                    <p class="mb-0">When users contact you through the website, their messages will appear here.</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

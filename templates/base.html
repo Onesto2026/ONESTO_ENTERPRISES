@@ -1,0 +1,240 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="{% block meta_description %}Professional Export Services by Onesto Enterprises{% endblock %}">
+    <title>{% block title %}Onesto Enterprises{% endblock %} | Premium Exports</title>
+
+    <!-- Favicon & Professional Tags -->
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
+    <link rel="icon" type="image/png" sizes="512x512" href="{% static 'images/favicon.png' %}">
+    <link rel="apple-touch-icon" sizes="192x192" href="{% static 'images/apple-touch-icon.png' %}">
+    <meta name="theme-color" content="#0a0e17">
+
+    <!-- SEO & Social Graph Tags -->
+    <link rel="canonical" href="{{ request.build_absolute_uri }}">
+    <meta property="og:title" content="{% block og_title %}Onesto Enterprises{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Global export and trade services{% endblock %}">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="{% static 'images/favicon.png' %}">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+</head>
+
+<body>
+
+    <!-- Premium Header Included Below -->
+    {% include 'header.html' %}
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="container mt-4" style="position: fixed; top: 80px; left: 0; right: 0; z-index: 1050; max-width: 600px;">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible bg-white text-dark shadow-lg border-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% else %}primary{% endif %} border-start border-4 fade show"
+            role="alert">
+            <div class="d-flex align-items-center fw-medium">
+                {% if message.tags == 'error' %}<i class="bi bi-exclamation-circle-fill text-danger me-2 fs-5"></i>
+                {% elif message.tags == 'success' %}<i class="bi bi-check-circle-fill text-success me-2 fs-5"></i>
+                {% else %}<i class="bi bi-info-circle-fill text-primary me-2 fs-5"></i>{% endif %}
+                {{ message }}
+            </div>
+            <button type="button" class="btn-close shadow-none" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Premium Footer -->
+    <footer class="text-white pt-5 position-relative overflow-hidden" style="background: #0a0e17; margin-top: auto;">
+        <!-- Subtle Glow Effects -->
+        <div class="position-absolute"
+            style="top: -100px; left: -100px; width: 300px; height: 300px; background: rgba(13, 202, 240, 0.05); filter: blur(100px); border-radius: 50%; pointer-events: none;">
+        </div>
+        <div class="position-absolute"
+            style="bottom: -100px; right: -100px; width: 300px; height: 300px; background: rgba(13, 202, 240, 0.05); filter: blur(100px); border-radius: 50%; pointer-events: none;">
+        </div>
+
+        <div class="container position-relative z-index-1 mt-3">
+            <div class="row g-5 pb-5">
+                <!-- Branding Div -->
+                <div class="col-lg-5 pe-lg-5">
+                    <img src="/static/images/logo-onesto-transparent.png" alt="Onesto Enterprises Logo" height="45"
+                        class="mb-4" style="filter: brightness(0) invert(1) opacity(0.95);">
+                    <p class="text-white-50 fw-light lh-lg pe-xl-4 mb-4" style="font-size: 0.95rem;">
+                        Providing reliable export services, connecting quality Indian products with global markets through consistent sourcing and dependable delivery.
+                    </p>
+                    <div class="d-flex gap-3">
+                        <a href="#"
+                            class="btn btn-sm btn-outline-light rounded-circle shadow-none footer-social-btn d-flex align-items-center justify-content-center"
+                            style="width: 40px; height: 40px; border-color: rgba(255,255,255,0.1);"><i
+                                class="bi bi-linkedin fs-6"></i></a>
+                        <a href="#"
+                            class="btn btn-sm btn-outline-light rounded-circle shadow-none footer-social-btn d-flex align-items-center justify-content-center"
+                            style="width: 40px; height: 40px; border-color: rgba(255,255,255,0.1);"><i
+                                class="bi bi-twitter-x fs-6"></i></a>
+                        <a href="#"
+                            class="btn btn-sm btn-outline-light rounded-circle shadow-none footer-social-btn d-flex align-items-center justify-content-center"
+                            style="width: 40px; height: 40px; border-color: rgba(255,255,255,0.1);"><i
+                                class="bi bi-instagram fs-6"></i></a>
+                    </div>
+                </div>
+
+                <!-- Quick Links & Contact in Flex Layout -->
+                <div class="col-lg-7">
+                    <div class="row g-4">
+                        <div class="col-sm-6">
+                            <h6 class="fw-bold mb-4 text-uppercase tracking-wider text-white"
+                                style="letter-spacing: 2px; font-size: 0.85rem;">Navigation</h6>
+                            <ul class="list-unstyled mb-0">
+                                <li class="mb-3"><a href="{% if request.session.is_custom_admin %}{% url 'core:admin_dashboard' %}{% else %}{% url 'core:home' %}{% endif %}"
+                                        class="text-decoration-none text-white-50 hover-text-info transition-all fw-light d-inline-block footer-link">Home</a>
+                                </li>
+                                <li class="mb-3"><a href="{% url 'core:about' %}"
+                                        class="text-decoration-none text-white-50 hover-text-info transition-all fw-light d-inline-block footer-link">About
+                                        Us</a></li>
+                                <li class="mb-3"><a href="{% url 'services:services_list' %}"
+                                        class="text-decoration-none text-white-50 hover-text-info transition-all fw-light d-inline-block footer-link">Core
+                                        Services</a></li>
+                                <li class="mb-0"><a href="{% url 'core:contact' %}"
+                                        class="text-decoration-none text-white-50 hover-text-info transition-all fw-light d-inline-block footer-link">Support</a>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-sm-6">
+                            <h6 class="fw-bold mb-4 text-uppercase tracking-wider text-white"
+                                style="letter-spacing: 2px; font-size: 0.85rem;">Connect</h6>
+                            <ul class="list-unstyled mb-0 text-white-50 fw-light">
+                                <li class="mb-4 d-flex align-items-start">
+                                    <div class="bg-info bg-opacity-10 text-info rounded p-2 me-3 mt-1 d-flex align-items-center justify-content-center"
+                                        style="width: 32px; height: 32px;">
+                                        <i class="bi bi-geo-alt-fill"></i>
+                                    </div>
+                                    <span style="font-size: 0.95rem; line-height: 1.6;">4/78B, 1ST FLOOR, UNITED TOWER,<br>MARKET ROAD, RANDATHANI-676510</span>
+                                </li>
+                                <li class="mb-4 d-flex align-items-center">
+                                    <div class="bg-info bg-opacity-10 text-info rounded p-2 me-3 d-flex align-items-center justify-content-center"
+                                        style="width: 32px; height: 32px;">
+                                        <i class="bi bi-envelope-fill"></i>
+                                    </div>
+                                    <a href="mailto:exim.onestoenterprises@gmail.com"
+                                        class="text-decoration-none text-white-50 hover-text-info transition-all"
+                                        style="font-size: 0.95rem; word-break: break-all;">exim.onestoenterprises@gmail.com</a>
+                                </li>
+                                <li class="mb-0 d-flex align-items-center">
+                                    <div class="bg-info bg-opacity-10 text-info rounded p-2 me-3 d-flex align-items-center justify-content-center"
+                                        style="width: 32px; height: 32px;">
+                                        <i class="bi bi-telephone-fill"></i>
+                                    </div>
+                                    <a href="tel:+919495805092"
+                                        class="text-decoration-none text-white-50 hover-text-info transition-all"
+                                        style="font-size: 0.95rem;">+91 9495805092</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Bar -->
+            <div class="py-4 border-top text-center text-md-start d-flex flex-column flex-md-row justify-content-between align-items-center"
+                style="border-color: rgba(255,255,255,0.05) !important;">
+                <p class="mb-md-0 fw-light" style="color: rgba(255, 255, 255, 0.35); font-size: 0.85rem;">
+                    &copy; 2026 Onesto Enterprises. All rights reserved.
+                </p>
+                <div class="d-flex gap-4">
+                    <a href="#" class="text-decoration-none fw-light transition-all"
+                        style="color: rgba(255, 255, 255, 0.35); font-size: 0.85rem;">Privacy Policy</a>
+                    <a href="#" class="text-decoration-none fw-light transition-all"
+                        style="color: rgba(255, 255, 255, 0.35); font-size: 0.85rem;">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle (includes Popper) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Auto-dismiss alerts script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto dismiss alerts after 4 seconds
+            const alerts = document.querySelectorAll('.alert-dismissible');
+            alerts.forEach(function(alert) {
+                setTimeout(function() {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                }, 4000);
+            });
+
+            // SweetAlert2 for delete confirmations
+            const deleteForms = document.querySelectorAll('.delete-form');
+            deleteForms.forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    Swal.fire({
+                        title: 'Are you sure?',
+                        text: "This action cannot be undone!",
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#dc3545',
+                        cancelButtonColor: '#6c757d',
+                        confirmButtonText: 'Yes, delete it!',
+                        cancelButtonText: 'Cancel'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            form.submit();
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+
+    <!-- Organization Schema Markup -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Onesto Enterprises",
+      "url": "{{ request.build_absolute_uri }}",
+      "logo": "/static/images/logo.png",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "telephone": "+91-9495805092",
+        "contactType": "customer service"
+      }
+    }
+    </script>
+
+    <!-- Floating WhatsApp Button -->
+    <a href="https://wa.me/918075150095" target="_blank" rel="noopener noreferrer" 
+       class="position-fixed d-flex align-items-center justify-content-center shadow-lg" 
+       style="bottom: 30px; right: 30px; width: 60px; height: 60px; background-color: #25D366; color: white; border-radius: 50%; z-index: 1050; text-decoration: none; font-size: 32px; transition: transform 0.3s ease;"
+       onmouseover="this.style.transform='scale(1.1)'"
+       onmouseout="this.style.transform='scale(1)'">
+        <i class="bi bi-whatsapp"></i>
+    </a>
+</body>
+
+</html>

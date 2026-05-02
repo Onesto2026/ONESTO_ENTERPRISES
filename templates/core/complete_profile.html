@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Complete Your Profile{% endblock %}
+{% block meta_description %}Set up your name and password for Onesto Enterprises.{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-center py-5"
+    style="min-height: 80vh; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-5">
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4 pb-2">
+                            <img src="/static/images/logo-onesto-transparent.png" alt="Onesto Enterprises Logo"
+                                height="42" class="mb-4" style="object-fit: contain;">
+                            <h2 class="fw-bold mb-2">Complete Profile</h2>
+                            <p class="text-muted" style="font-size: 0.95rem;">
+                                Almost there! Set your name and password for <strong>{{ email }}</strong>.
+                            </p>
+                        </div>
+
+                        <form method="post" action="{% url 'core:complete_profile' %}">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                {{ form.first_name.label_tag }}
+                                {{ form.first_name }}
+                                {% if form.first_name.errors %}
+                                <div class="text-danger small mt-1">{{ form.first_name.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-4">
+                                {{ form.password.label_tag }}
+                                <div class="input-group shadow-sm rounded">
+                                    {{ form.password }}
+                                    <button class="btn btn-light border-0 px-3 bg-white" type="button" onclick="togglePassword(this)">
+                                        <i class="bi bi-eye text-muted"></i>
+                                    </button>
+                                </div>
+                                {% if form.password.errors %}
+                                <div class="text-danger small mt-1">{{ form.password.errors|join:", " }}</div>
+                                {% endif %}
+                                <div class="form-text text-muted small mt-2">
+                                    <ul class="mb-0 ps-3" style="font-size: 0.85rem;">
+                                        <li>Must be 8 to 12 characters long</li>
+                                        <li>At least 1 uppercase & 1 lowercase letter</li>
+                                        <li>At least 1 number & 1 special character (!@#...)</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <button type="submit"
+                                class="btn btn-accent w-100 py-3 rounded-pill fw-bold fs-5 shadow-sm hover-lift transition-all">
+                                Create Account
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+function togglePassword(button) {
+    const input = button.previousElementSibling;
+    const icon = button.querySelector('i');
+    
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('bi-eye');
+        icon.classList.add('bi-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('bi-eye-slash');
+        icon.classList.add('bi-eye');
+    }
+}
+
+document.querySelector('form').addEventListener('submit', function(e) {
+    const pwdInput = document.getElementById('passwordInput') || document.querySelector('input[name="password"]');
+    if (!pwdInput) return;
+    
+    const pwd = pwdInput.value;
+    let errors = [];
+    if (pwd.length < 8 || pwd.length > 12) errors.push("must be exactly 8-12 characters long");
+    if (!/[A-Z]/.test(pwd)) errors.push("requires at least one uppercase letter");
+    if (!/[a-z]/.test(pwd)) errors.push("requires at least one lowercase letter");
+    if (!/[0-9]/.test(pwd)) errors.push("requires at least one number");
+    if (!/[!@#$%^&*()_+\-=\[\]{}|;:,.<>?]/.test(pwd)) errors.push("requires at least one special character");
+    
+    if (errors.length > 0) {
+        e.preventDefault();
+        let errorMsg = errors.length > 1 ? 
+            "Please fix the following issues:<br><ul class='text-start mt-2 mb-0' style='font-size: 0.95rem;'><li>" + errors.join("</li><li>") + "</li></ul>" : 
+            "Password " + errors[0] + ".";
+            
+        Swal.fire({
+            icon: 'error',
+            title: 'Invalid Password',
+            html: errorMsg,
+            confirmButtonColor: '#0dcaf0'
+        });
+    }
+});
+</script>
+
+{% endblock %}

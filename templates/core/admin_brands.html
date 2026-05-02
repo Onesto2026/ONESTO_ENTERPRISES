@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Brands | Admin Dashboard{% endblock %}
+{% block meta_description %}Admin page to manage product brands.{% endblock %}
+
+{% block content %}
+<div class="py-5" style="min-height: 80vh; background-color: #f8f9fa;">
+    <div class="container">
+        
+        <!-- Header Section -->
+        <div class="mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center border-bottom pb-4 gap-3">
+            <div>
+                <a href="{% url 'core:admin_dashboard' %}" class="btn btn-sm btn-outline-secondary mb-3">
+                    <i class="bi bi-arrow-left"></i> Back to Dashboard
+                </a>
+                <h1 class="fw-bold text-dark mb-1">Manage Brands</h1>
+                <p class="text-muted mb-0">View, add, edit, or remove brands from your platform.</p>
+            </div>
+            
+            <div class="d-flex flex-column flex-sm-row gap-2 align-items-stretch align-items-sm-center">
+                <!-- Search Form -->
+                <form method="GET" action="{% url 'core:admin_brands' %}" class="d-flex flex-grow-1">
+                    <div class="input-group shadow-sm rounded-pill" style="min-width: 250px;">
+                        <span class="input-group-text bg-white border-end-0 text-muted rounded-start-pill ps-3">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" name="q" class="form-control border-start-0 rounded-end-pill py-2 shadow-none" placeholder="Search brands..." value="{{ search_query|default:'' }}">
+                    </div>
+                </form>
+                
+                <a href="{% url 'core:admin_brand_add' %}" class="btn btn-primary rounded-pill px-4 py-2 shadow-sm text-nowrap">
+                    <i class="bi bi-plus-circle me-1"></i> Add Brand
+                </a>
+            </div>
+        </div>
+
+        {% if messages %}
+        <div class="mb-4">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show border-0 shadow-sm" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Brands Table -->
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="bg-light text-muted">
+                            <tr>
+                                <th class="border-0 px-4 py-3 rounded-top-start">Brand Info</th>
+                                <th class="border-0 py-3 text-center">Assigned Products</th>
+                                <th class="border-0 px-4 py-3 rounded-top-end text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for brand in brands %}
+                            <tr>
+                                <td class="px-4 py-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-primary bg-opacity-10 text-primary rounded d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px; overflow: hidden;">
+                                            {% if brand.image %}
+                                                <img src="{{ brand.image.url }}" alt="{{ brand.name }}" style="width:100%; height:100%; object-fit:cover;">
+                                            {% else %}
+                                                <i class="bi bi-tag-fill fs-4"></i>
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark mb-1">{{ brand.name }}</div>
+                                            <div class="text-muted small text-truncate" style="max-width: 300px;">
+                                                {{ brand.description|default:"No description provided." }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-3 text-center">
+                                    <span class="badge bg-secondary rounded-pill px-3">{{ brand.products.count }}</span>
+                                </td>
+                                <td class="px-4 py-3 text-end">
+                                    <a href="{% url 'core:admin_brand_edit' brand.pk %}" class="btn btn-sm btn-outline-primary rounded-pill me-2">
+                                        <i class="bi bi-pencil"></i> Edit
+                                    </a>
+                                    <form action="{% url 'core:admin_brand_delete' brand.pk %}" method="post" style="display: inline-block;" class="delete-form">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
+                                            <i class="bi bi-trash"></i> Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center py-5 text-muted">
+                                    <i class="bi bi-tags fs-1 d-block mb-3"></i>
+                                    No brands found. Click 'Add Brand' to get started.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer bg-white border-top py-3 px-4 rounded-bottom-4">
+                <p class="text-muted small mb-0">Showing {{ brands|length }} brand{{ brands|pluralize }}.</p>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

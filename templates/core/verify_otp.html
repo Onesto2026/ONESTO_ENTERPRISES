@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block title %}Verify Verification Code{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-center py-5"
+    style="min-height: 80vh; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-5">
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4">
+                            <div class="bg-accent text-white rounded-circle d-inline-flex p-3 mb-3 shadow-sm">
+                                <i class="bi bi-shield-lock-fill fs-2 m-0"></i>
+                            </div>
+                            <h2 class="fw-bold mb-1">Verify Your Email</h2>
+                            <p class="text-muted">We sent a 6-digit code to <strong class="text-dark">
+                                    {{ email }}</strong>.</p>
+                        </div>
+
+                        <form method="post" action="{% url 'core:verify_otp' %}">
+                            {% csrf_token %}
+                            <div class="mb-4 text-center mx-auto" style="max-width: 280px;">
+                                {{ form.otp }}
+                                {% if form.otp.errors %}
+                                <div class="text-danger small mt-2">{{ form.otp.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+
+                            <button type="submit"
+                                class="btn btn-dark w-100 py-3 rounded-pill fw-bold fs-5 shadow-sm hover-lift transition-all">
+                                Verify & Sign In
+                            </button>
+                        </form>
+
+                        <div class="mt-4 text-center">
+                            <!-- Circular Cooldown Timer -->
+                            <div id="cooldownContainer"
+                                class="d-flex flex-column align-items-center justify-content-center">
+                                <p class="small text-muted mb-3">You can request a new code in</p>
+                                <div class="position-relative d-flex align-items-center justify-content-center mb-2"
+                                    style="width: 54px; height: 54px;">
+                                    <svg width="54" height="54" viewBox="0 0 54 54"
+                                        class="position-absolute top-0 start-0" style="transform: rotate(-90deg);">
+                                        <circle cx="27" cy="27" r="23" fill="none" stroke="#e9ecef" stroke-width="4">
+                                        </circle>
+                                        <circle id="cooldownRing" cx="27" cy="27" r="23" fill="none" class="text-accent"
+                                            stroke="currentColor" stroke-width="4" stroke-dasharray="144.5"
+                                            stroke-dashoffset="0" stroke-linecap="round"
+                                            style="transition: stroke-dashoffset 1s linear;"></circle>
+                                    </svg>
+                                    <span id="cooldownText" class="fw-bold text-dark position-relative z-1"
+                                        style="font-size: 1.1rem;">60</span>
+                                </div>
+                            </div>
+
+                            <!-- Hidden Resend Button initially -->
+                            <div id="resendContainer" class="d-none">
+                                <p class="small text-muted mb-2">Didn't receive the code?</p>
+                                <button type="button" id="resendBtn"
+                                    class="btn btn-outline-dark btn-sm rounded-pill px-4 py-2 fw-medium transition-all">
+                                    Resend OTP
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Toast Notification -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1080">
+    <div id="otpToast" class="toast align-items-center text-white bg-dark border-0 shadow-lg" role="alert"
+        aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body d-flex align-items-center">
+                <i class="bi bi-check-circle-fill text-success fs-5 me-2"></i>
+                <span id="toastMessage" class="fw-medium">OTP resent successfully!</span>
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const resendBtn = document.getElementById('resendBtn');
+        const resendTimer = document.getElementById('resendTimer');
+        const otpToastElement = document.getElementById('otpToast');
+        const toastMessage = document.getElementById('toastMessage');
+        const toast = new bootstrap.Toast(otpToastElement, { delay: 4000 });
+
+        let countdown;
+        const cooldownDuration = 60;
+
+        // Start initial timer on page load
+        startTimer(cooldownDuration);
+
+        resendBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+
+            // Disable button immediately
+            resendBtn.disabled = true;
+            resendBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Sending...';
+
+            // Get CSRF token from the DOM (it exists in the verify form)
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+            fetch("{% url 'core:resend_otp' %}", {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken,
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        toastMessage.textContent = data.message;
+                        toast.show();
+                        startTimer(cooldownDuration);
+                    } else {
+                        toastMessage.textContent = data.message || "Failed to resend OTP.";
+                        toastMessage.previousElementSibling.className = "bi bi-exclamation-circle-fill text-danger fs-5 me-2"; // Change icon to error
+                        toast.show();
+                        // If error, re-enable button quickly
+                        resendBtn.disabled = false;
+                        resendBtn.innerHTML = 'Resend OTP';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    toastMessage.textContent = "Network error. Please try again.";
+                    toastMessage.previousElementSibling.className = "bi bi-exclamation-circle-fill text-danger fs-5 me-2";
+                    toast.show();
+                    resendBtn.disabled = false;
+                    resendBtn.innerHTML = 'Resend OTP';
+                });
+        });
+
+        function startTimer(seconds) {
+            document.getElementById('cooldownContainer').classList.remove('d-none');
+            document.getElementById('resendContainer').classList.add('d-none');
+
+            let timeLeft = seconds;
+            const cooldownText = document.getElementById('cooldownText');
+            const cooldownRing = document.getElementById('cooldownRing');
+            const circumference = 144.5;
+
+            if (cooldownText) cooldownText.textContent = timeLeft;
+            if (cooldownRing) cooldownRing.style.strokeDashoffset = "0";
+
+            // Ensure button is ready for next time
+            resendBtn.innerHTML = 'Resend OTP';
+            resendBtn.disabled = true;
+
+            clearInterval(countdown);
+            countdown = setInterval(function () {
+                timeLeft--;
+                if (cooldownText) {
+                    cooldownText.textContent = timeLeft;
+                }
+
+                if (cooldownRing) {
+                    // Calculate offset: As time decreases, offset increases from 0 to circumference
+                    const offset = circumference - (timeLeft / seconds) * circumference;
+                    cooldownRing.style.strokeDashoffset = offset;
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(countdown);
+                    document.getElementById('cooldownContainer').classList.add('d-none');
+                    document.getElementById('resendContainer').classList.remove('d-none');
+                    resendBtn.disabled = false;
+                }
+            }, 1000);
+        }
+    });
+</script>
+{% endblock %}

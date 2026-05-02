@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ brand.name }} Products | Onesto Enterprises{% endblock %}
+
+{% block content %}
+<!-- Brand Hero Section -->
+<div class="position-relative overflow-hidden py-5 services-hero services-hero-bg">
+
+    <div class="position-absolute brand-detail-hero-orb"></div>
+
+    <div class="container position-relative z-index-1">
+        <div class="row align-items-center">
+            <div class="col-md-2 text-center text-md-start mb-4 mb-md-0">
+                <div class="d-inline-block">
+                    {% if brand.image %}
+                    <img src="{{ brand.image.url }}" alt="{{ brand.name }}" class="img-fluid brand-detail-logo">
+                    {% else %}
+                    <i class="bi bi-tag-fill display-3 text-primary opacity-50"></i>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-md-10 text-center text-md-start">
+                <a href="{% url 'services:services_list' %}" class="btn btn-sm btn-outline-info rounded-pill mb-3">
+                    <i class="bi bi-arrow-left"></i> Back to Brands
+                </a>
+                <h1 class="display-4 fw-bold text-white mb-2">{{ brand.name }} <span class="text-accent">Products</span>
+                </h1>
+                {% if brand.description %}
+                <p class="text-white-50 lead mb-0 mx-auto mx-md-0 brands-subtitle">{{ brand.description }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Products Grid -->
+<style>
+    @media (min-width: 992px) {
+        .col-lg-20 {
+            flex: 0 0 auto;
+            width: 20%;
+        }
+    }
+    @media (min-width: 1200px) {
+        .col-lg-20 {
+            width: 20%;
+        }
+    }
+</style>
+<div class="container py-4 py-md-5 my-2 my-md-4">
+    <div class="row g-3 g-md-4 justify-content-start">
+        {% for product in products %}
+        <div class="col-6 col-sm-4 col-md-3 col-lg-20 mb-3 mb-md-4 {% if forloop.first and forloop.last %}mx-auto{% endif %}">
+            <div class="card h-100 border-0 shadow-sm overflow-hidden product-card transition-all position-relative" style="background: #fdf8f6; border-radius: 24px;">
+                <div class="position-absolute top-0 start-0 w-100 d-flex align-items-center justify-content-center" style="height: 62%; z-index: 0; padding: 0;">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" class="product-img-cover w-100 h-100" style="object-fit: cover; mix-blend-mode: multiply;" alt="{{ product.name }}">
+                    {% else %}
+                    <div class="product-img-cover bg-transparent w-100 h-100 d-flex align-items-center justify-content-center">
+                        <i class="bi bi-box display-1 text-muted opacity-25"></i>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- White Content Card Overlapping -->
+                <div class="product-info-white bg-white position-absolute bottom-0 w-100 text-center d-flex flex-column justify-content-center align-items-center" style="height: 48%; z-index: 2; border-radius: 24px 24px 0 0; box-shadow: 0 -8px 24px rgba(0,0,0,0.02);">
+                    <h4 class="fw-bold product-title title-orange w-100 mb-0 px-3 mx-auto" style="line-height: 1.2;">{{ product.name }}</h4>
+                    <div class="w-100 my-2" style="height: 1.5px; background: linear-gradient(90deg, rgba(203,119,53,0) 0%, rgba(203,119,53,0.35) 50%, rgba(203,119,53,0) 100%);"></div>
+                    {% if product.description %}
+                    <p class="product-desc desc-grey mb-0 w-100 px-3">{{ product.description }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <div class="d-inline-flex bg-light rounded-circle p-4 mb-4 shadow-sm border">
+                <i class="bi bi-boxes display-3 text-muted opacity-50 block"></i>
+            </div>
+            <h3 class="fw-bold text-dark">No Products Found</h3>
+            <p class="text-muted fw-light">There are currently no products listed under this brand.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

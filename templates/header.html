@@ -1,0 +1,147 @@
+<!-- Premium Sticky Navbar -->
+<style>
+    .logo-scale {
+        transform: scale(2.8) translateY(1.5px);
+        transform-origin: left center;
+    }
+
+    .mobile-btn-open i {
+        font-size: 2.2rem !important;
+    }
+
+    .mobile-btn-close {
+        transform: scale(1.1);
+        transform-origin: center right;
+    }
+</style>
+<nav class="navbar navbar-expand-lg navbar-light navbar-glass sticky-top py-3 transition-all">
+    <div class="container align-items-center">
+
+        <!-- Sleek Logo (No Text) -->
+        <a class="navbar-brand d-flex align-items-center"
+            href="{% if request.session.is_custom_admin %}{% url 'core:admin_dashboard' %}{% else %}{% url 'core:home' %}{% endif %}">
+            <img src="/static/images/logo2.png" alt="Onesto Enterprises Logo" height="35"
+                class="d-inline-block align-text-top logo-scale">
+        </a>
+
+        <!-- Mobile Offcanvas Toggle -->
+        <button class="navbar-toggler border-0 shadow-none px-2 mobile-btn-open" type="button"
+            data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-controls="mobileMenu">
+            <i class="bi bi-list text-dark"></i>
+        </button>
+
+        <!-- Desktop Menu -->
+        <div class="collapse navbar-collapse d-none d-lg-block">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0 fw-semibold">
+                <li class="nav-item mx-2"><a
+                        class="nav-link px-3 {% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}"
+                        href="{% if request.session.is_custom_admin %}{% url 'core:admin_dashboard' %}{% else %}{% url 'core:home' %}{% endif %}">Home</a>
+                </li>
+                <li class="nav-item mx-2"><a
+                        class="nav-link px-3 {% if request.resolver_match.url_name == 'about' %}active{% endif %}"
+                        href="{% url 'core:about' %}">Company</a></li>
+                <li class="nav-item mx-2"><a class="nav-link px-3 {% if 'services' in request.path %}active{% endif %}"
+                        href="{% url 'services:services_list' %}">Expertise</a></li>
+                <li class="nav-item mx-2"><a
+                        class="nav-link px-3 {% if request.resolver_match.url_name == 'contact' %}active{% endif %}"
+                        href="{% url 'core:contact' %}">Contact</a></li>
+            </ul>
+
+            <div class="d-flex align-items-center">
+                {% if request.session.is_custom_admin or user.is_authenticated %}
+                <div class="dropdown">
+                    <a href="#"
+                        class="d-flex align-items-center text-dark text-decoration-none dropdown-toggle px-3 py-2 rounded-pill bg-light border"
+                        id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <div class="bg-accent text-white rounded-circle d-flex align-items-center justify-content-center fw-bold me-2 shadow-sm"
+                            style="width: 32px; height: 32px; font-size: 14px;">
+                            {% if request.session.is_custom_admin %}
+                            A
+                            {% elif user.first_name %}
+                            {{ user.first_name|make_list|first|upper }}
+                            {% else %}
+                            {{ user.username|make_list|first|upper }}
+                            {% endif %}
+                        </div>
+                        <span class="fw-semibold small">
+                            {% if request.session.is_custom_admin %}
+                            Admin
+                            {% elif user.first_name %}
+                            {{ user.first_name|truncatechars:20 }}
+                            {% else %}
+                            {{ user.username|truncatechars:12 }}
+                            {% endif %}
+                        </span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2" aria-labelledby="userDropdown">
+                        {% if not request.session.is_custom_admin %}
+                        <li><a class="dropdown-item py-2" href="{% url 'core:profile' %}"><i
+                                    class="bi bi-person me-2"></i>Profile</a></li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        {% endif %}
+                        <li><a class="dropdown-item py-2 text-danger"
+                                href="{% if request.session.is_custom_admin %}{% url 'core:admin_logout' %}{% else %}{% url 'core:logout' %}{% endif %}"><i
+                                    class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
+                    </ul>
+                </div>
+                {% else %}
+                <a href="{% url 'core:login' %}" class="btn text-dark fw-bold px-4 me-2">Sign In</a>
+                <a href="{% url 'core:login' %}"
+                    class="btn btn-dark px-4 py-2 rounded-pill fw-bold shadow-sm hover-lift">Get Started</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Mobile Offcanvas Menu (Right Side) -->
+<div class="offcanvas offcanvas-end border-0 shadow-lg" tabindex="-1" id="mobileMenu" aria-labelledby="mobileMenuLabel">
+    <div class="offcanvas-header bg-white border-bottom p-4">
+        <img src="/static/images/logo2.png" alt="Onesto Enterprises Logo" height="65" id="mobileMenuLabel">
+        <button type="button" class="btn-close text-reset shadow-none mobile-btn-close" data-bs-dismiss="offcanvas"
+            aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body p-4 d-flex flex-column">
+        <ul class="navbar-nav fw-semibold fs-5 mb-auto">
+            <li class="nav-item mb-3"><a
+                    class="nav-link {% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}"
+                    href="{% if request.session.is_custom_admin %}{% url 'core:admin_dashboard' %}{% else %}{% url 'core:home' %}{% endif %}">Home</a>
+            </li>
+            <li class="nav-item mb-3"><a class="nav-link" href="{% url 'core:about' %}">Company</a></li>
+            <li class="nav-item mb-3"><a class="nav-link" href="{% url 'services:services_list' %}">Expertise</a>
+            </li>
+            <li class="nav-item mb-3"><a class="nav-link" href="{% url 'core:contact' %}">Contact</a></li>
+
+            <hr class="my-4 text-muted">
+
+            {% if request.session.is_custom_admin or user.is_authenticated %}
+            <li class="nav-item mb-3">
+                <div class="fw-bold text-muted small text-uppercase tracking-wider mb-2">Account</div>
+            </li>
+            <li class="nav-item mb-3"><span class="text-dark"><i class="bi bi-person me-2"></i>
+                    {% if request.session.is_custom_admin %}
+                    Admin
+                    {% elif user.first_name %}
+                    {{ user.first_name }}
+                    {% else %}
+                    {{ user.username }}
+                    {% endif %}
+                </span></li>
+
+            {% if not request.session.is_custom_admin %}
+            <li class="nav-item mb-3"><a class="nav-link" href="{% url 'core:profile' %}"><i
+                        class="bi bi-pencil me-2"></i>Edit Profile</a></li>
+            {% endif %}
+
+            <li class="nav-item"><a class="nav-link text-danger"
+                    href="{% if request.session.is_custom_admin %}{% url 'core:admin_logout' %}{% else %}{% url 'core:logout' %}{% endif %}"><i
+                        class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
+            {% else %}
+            <li class="nav-item mt-2"><a href="{% url 'core:login' %}"
+                    class="btn btn-dark w-100 py-3 rounded-pill fw-bold">Sign In / Join</a></li>
+            {% endif %}
+        </ul>
+    </div>
+</div>

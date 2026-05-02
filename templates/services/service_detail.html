@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ service.title }} | Services{% endblock %}
+{% block meta_description %}{{ service.meta_description|default:service.brief }}{% endblock %}
+
+{% block content %}
+<div class="bg-light py-3 border-bottom">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-decoration-none text-accent">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'services:services_list' %}" class="text-decoration-none text-accent">Services</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ service.title }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="container py-5 my-4">
+    <div class="row align-items-center">
+        <div class="col-lg-8 mx-auto text-center">
+            <h1 class="display-4 fw-bold mb-4">{{ service.title }}</h1>
+            <p class="lead text-accent mb-5">{{ service.brief }}</p>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="bg-white p-5 shadow-sm rounded border">
+                {% if service.image %}
+                    <!-- Optional Image display area if attached -->
+                    <div class="mb-4 text-center">
+                        <img src="{{ service.image.url }}" alt="{{ service.title }}" class="img-fluid rounded shadow-sm custom-service-card" style="max-height: 400px; width: auto;">
+                    </div>
+                {% endif %}
+                
+                <h3 class="fw-bold mb-3 border-bottom pb-2">Service Overview</h3>
+                <div class="text-muted fs-5 lh-lg">
+                    {{ service.description|linebreaks }}
+                </div>
+                
+                <div class="mt-5 pt-4 border-top text-center">
+                    <h4 class="fw-bold mb-3">Ready to engage this service?</h4>
+                    <a href="{% url 'core:contact' %}?subject=Inquiry+about+{{ service.title|urlencode }}" class="btn btn-accent px-5 py-3 rounded-pill fw-bold shadow mt-2">Contact Us for Details</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
